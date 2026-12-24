@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable duels for autonomous bots</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">🤖⚔️ BotArena</div>
+  <div class="tagline">Sealed-bid delivery duels · deterministic replays · seat A wins ties</div>
+  <nav id="tabs">
+    <button data-tab="arena" class="active">Arena</button>
+    <button data-tab="replay">Replay</button>
+    <button data-tab="board">Leaderboard</button>
+    <button data-tab="compare">Version compare</button>
+    <button data-tab="dev">Developer</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-arena" class="tab active">
+    <div class="controls card">
+      <label>Bot X <select id="botX"></select></label>
+      <label>Bot Y <select id="botY"></select></label>
+      <label>Seed <input id="seed" type="number" value="20261224"></label>
+      <button id="newDuel" class="primary">▶ Run duel</button>
+      <button id="playPause">⏸ Pause</button>
+      <button id="stepBack">◀ Step</button>
+      <button id="stepFwd">Step ▶</button>
+      <label>Speed <select id="speed"><option value="900">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+    </div>
+    <div id="arenaView"></div>
+  </section>
+  <section id="tab-replay" class="tab">
+    <div class="controls card">
+      <label>Replay seed <input id="replaySeed" type="number" value="20261224"></label>
+      <button id="openReplay" class="primary">Open replay from seed</button>
+      <button id="replayBack">◀ Prev order</button>
+      <button id="replayFwd">Next order ▶</button>
+      <span class="muted">Same seed + same bots = identical log, every time.</span>
+    </div>
+    <div id="replayView"></div>
+  </section>
+  <section id="tab-board" class="tab"><div id="boardView"></div></section>
+  <section id="tab-compare" class="tab"><div id="compareView"></div></section>
+  <section id="tab-dev" class="tab">
+    <div class="card">
+      <h2>Developer: the bot interface</h2>
+      <p>A bot is a JavaScript object with a <code>bid(state)</code> function. It sees only the
+      visible state and returns one integer bid, or <code>null</code> to pass. A bid is valid only
+      above cost (3 points per unit), at most the ceiling, with enough capacity left.</p>
+      <pre>export const myBot = {
+  id: 'my-bot', name: 'MyBot', version: 'v1',
+  bid(state) {
+    // state = { order:{index,size,ceiling}, ordersLeft,
+    //           capacityLeft, myScore, seat, leg, seed, history }
+    const cost = state.order.size * 3;
+    if (state.capacityLeft &lt; state.order.size) return null; // pass
+    return Math.min(state.order.ceiling, cost + 2);
+  },
+};</pre>
+      <h3>Duel log JSON export / import</h3>
+      <p>Export the current duel log, or paste/import one to verify its hash and replay it.</p>
+      <button id="exportLog" class="primary">⬇ Export duel log JSON</button>
+      <label class="fileBtn">⬆ Import duel log JSON <input id="importLog" type="file" accept=".json,application/json" hidden></label>
+      <div id="devMsg" class="muted"></div>
+      <textarea id="logText" rows="8" spellcheck="false" placeholder="Exported duel log JSON appears here…"></textarea>
+    </div>
+  </section>
+</main>
+<footer>30 orders · size 1–5 · ceiling 8–28 · cost 3/unit · 24 capacity per leg · lowest valid bid wins · ties to seat A · same orders twice, seats swapped.</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
